@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import { getPillar, type PillarId } from '../data/pillars';
 import { formatDate, readingTime } from '../lib/reading-time';
+import { slugify } from '../lib/slugify';
 
 interface Props {
   title: string;
@@ -36,7 +37,11 @@ const pillarTitle = lang === 'pl' ? pillarData.titlePl : pillarData.titleEn;
     {
       tags.length > 0 && (
         <ul class="tag-list">
-          {tags.map((tag) => <li>#{tag}</li>)}
+          {tags.map((tag) => (
+            <li>
+              <a href={lang === 'pl' ? `/tagi/${slugify(tag)}/` : `/en/tags/${slugify(tag)}/`}>#{tag}</a>
+            </li>
+          ))}
         </ul>
       )
     }

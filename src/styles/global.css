@@ -291,3 +291,62 @@ main {
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
+
+.tag-list a {
+  display: inline-block;
+  border: 1px solid var(--color-border);
+  padding: 0.2rem 0.65rem;
+  text-decoration: none;
+  color: var(--color-text-muted);
+}
+
+.tag-list a:hover {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.tag-list--large {
+  font-size: 1rem;
+  gap: 0.75rem;
+}
+
+.tag-list--large a {
+  padding: 0.4rem 0.9rem;
+}
+
+.tag-count {
+  color: var(--color-text-muted);
+  font-size: 0.8em;
+}
+
+.filter-bar {
+  margin: 1.5rem 0;
+}
+
+.filter-bar label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.filter-bar input[type='search'] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.filter-bar input[type='search']:focus {
+  outline: none;
+  border-color: var(--color-text);
+}
+
+.filter-empty {
+  display: none;
+  color: var(--color-text-muted);
+  font-style: italic;
+}

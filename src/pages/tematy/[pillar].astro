@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterForm from '../../components/NewsletterForm.astro';
 import { pillars, getPillar, type PillarId } from '../../data/pillars';
 import { formatDate } from '../../lib/reading-time';
+import { excerpt } from '../../lib/excerpt';
 
 export async function getStaticPaths() {
   return pillars.map((p) => ({ params: { pillar: p.slugPl }, props: { pillarId: p.id } }));
@@ -28,7 +29,9 @@ const articles = (
   path={`/tematy/${pillar.slugPl}/`}
   translationHref={`/en/topics/${pillar.slugEn}/`}
 >
-  <p class="eyebrow">Temat</p>
+  <p class="eyebrow">
+    <a class="plain" href="/tematy/">Tematy</a>
+  </p>
   <h1>{pillar.titlePl}</h1>
   <p class="lede">{pillar.descriptionPl}</p>
 
@@ -59,6 +62,7 @@ const articles = (
             <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
           </h3>
           <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
+          <p>{excerpt(article.body ?? '')}</p>
         </li>
       ))
     }

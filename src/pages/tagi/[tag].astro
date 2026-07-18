@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/reading-time';
+import { excerpt } from '../../lib/excerpt';
+import { slugify } from '../../lib/slugify';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articlesPl', ({ data }) => !data.draft);
+  const tagBySlug = new Map<string, string>();
+  for (const article of articles) {
+    for (const tag of article.data.tags) {
+      tagBySlug.set(slugify(tag), tag);
+    }
+  }
+  return [...tagBySlug.entries()].map(([slug, tag]) => ({
+    params: { tag: slug },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+
+const articles = (
+  await getCollection('articlesPl', ({ data }) => !data.draft && data.tags.includes(tag))
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title={`#${tag}`}
+  description={`Artykuły o zarządzaniu strategicznym oznaczone tagiem "${tag}".`}
+  lang="pl"
+  path={`/tagi/${slugify(tag)}/`}
+>
+  <p class="eyebrow">
+    <a class="plain" href="/tagi/">Wszystkie tagi</a>
+  </p>
+  <h1>#{tag}</h1>
+
+  <ul class="article-list">
+    {
+      articles.map((article) => (
+        <li>
+          <h3>
+            <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
+          </h3>
+          <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
+          <p>{excerpt(article.body ?? '')}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../lib/reading-time';
+import { excerpt } from '../../lib/excerpt';
+import { slugify } from '../../lib/slugify';
 
 const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -16,17 +18,62 @@ const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).
   translationHref="/en/articles/"
 >
   <h1>Artykuły</h1>
-  <ul class="article-list">
+  <p class="lede">
+    Wszystkie teksty od najnowszego. Możesz też <a href="/tagi/">przeglądać wg tagów</a>.
+  </p>
+
+  <div class="filter-bar">
+    <label for="article-filter">Szukaj po tytule, opisie lub tagu</label>
+    <input type="search" id="article-filter" placeholder="np. SWOT, planowanie…" autocomplete="off" />
+  </div>
+
+  <p class="filter-empty" id="article-filter-empty">Brak artykułów pasujących do szukanej frazy.</p>
+
+  <ul class="article-list" id="article-list">
     {
       articles.map((article) => (
-        <li>
+        <li data-title={article.data.title.toLowerCase()} data-tags={article.data.tags.join(' ').toLowerCase()}>
           <h3>
             <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
           </h3>
           <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
-          <p>{article.data.description}</p>
+          <p>{excerpt(article.body ?? '')}</p>
+          {
+            article.data.tags.length > 0 && (
+              <ul class="tag-list">
+                {article.data.tags.map((tag) => (
+                  <li>
+                    <a href={`/tagi/${slugify(tag)}/`}>#{tag}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
         </li>
       ))
     }
   </ul>
 </BaseLayout>
+
+<script>
+  const input = document.getElementById('article-filter') as HTMLInputElement | null;
+  const items = document.querySelectorAll<HTMLLIElement>('#article-list li');
+  const emptyMessage = document.getElementById('article-filter-empty');
+
+  input?.addEventListener('input', () => {
+    const query = input.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const title = item.dataset.title ?? '';
+      const tags = item.dataset.tags ?? '';
+      const matches = !query || title.includes(query) || tags.includes(query);
+      item.style.display = matches ? '' : 'none';
+      if (matches) visibleCount += 1;
+    });
+
+    if (emptyMessage) {
+      emptyMessage.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+  });
+</script>

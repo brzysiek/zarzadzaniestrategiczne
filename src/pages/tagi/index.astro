@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { slugify } from '../../lib/slugify';
+
+const articles = await getCollection('articlesPl', ({ data }) => !data.draft);
+
+const tagCounts = new Map<string, number>();
+for (const article of articles) {
+  for (const tag of article.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...tagCounts.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pl'));
+---
+
+<BaseLayout
+  title="Tagi"
+  description="Wszystkie tagi — przeglądaj artykuły o zarządzaniu strategicznym według tematu."
+  lang="pl"
+  path="/tagi/"
+  translationHref="/en/tags/"
+>
+  <h1>Tagi</h1>
+  <p class="lede">Przeglądaj artykuły według tagów.</p>
+
+  {
+    tags.length === 0 ? (
+      <p>
+        <em>Brak tagów.</em>
+      </p>
+    ) : (
+      <ul class="tag-list tag-list--large">
+        {tags.map(([tag, count]) => (
+          <li>
+            <a href={`/tagi/${slugify(tag)}/`}>
+              #{tag} <span class="tag-count">{count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>

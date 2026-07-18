@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pillars } from '../../data/pillars';
+---
+
+<BaseLayout
+  title="Tematy"
+  description="Cztery główne tematy zarządzania strategicznego poruszane na blogu."
+  lang="pl"
+  path="/tematy/"
+  translationHref="/en/topics/"
+>
+  <h1>Tematy</h1>
+  <p class="lede">Cztery filary, wokół których zbudowane są wszystkie artykuły na tej stronie.</p>
+
+  <div class="pillar-grid">
+    {
+      pillars.map((pillar) => (
+        <a class="pillar-card" href={`/tematy/${pillar.slugPl}/`}>
+          <h3>{pillar.titlePl}</h3>
+          <p>{pillar.descriptionPl}</p>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>
