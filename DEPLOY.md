@@ -126,6 +126,120 @@ przejść na Opcję A.
 
 ---
 
+## Opcja C: klonowanie i build bezpośrednio na serwerze (SSH)
+
+Zamiast budować lokalnie i wgrywać pliki, możesz zrobić `git clone` +
+`npm run build` bezpośrednio na serwerze przez SSH — pod warunkiem że
+cyberfolks udostępnia tam Node.js. Ten projekt wymaga **Node ≥22.12**
+(patrz `package.json` → `engines`).
+
+### 1. Zaloguj się przez SSH i sprawdź Node
+
+```bash
+ssh twojlogin@s123.cyberfolks.pl -p 22
+node -v && npm -v
+```
+
+Jeśli komenda nie istnieje albo wersja jest za stara, doinstaluj Node
+przez [nvm](https://github.com/nvm-sh/nvm) — działa w katalogu domowym,
+bez uprawnień roota (nie trzeba korzystać z cPanelowego "Setup Node.js
+App", który jest raczej do uruchamiania długożyjących aplikacji Node, a
+nie jednorazowych buildów):
+
+```bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+source ~/.bashrc
+nvm install 22
+nvm use 22
+node -v
+```
+
+### 2. Dodaj klucz SSH do odczytu repozytorium (deploy key)
+
+Serwer potrzebuje własnych danych dostępowych do GitHuba — to nie jest
+ten sam klucz, którym Ty łączysz się ze swojego komputera, ani ten z
+Opcji A (tamten jest do wgrywania plików w drugą stronę). Wygeneruj nową
+parę kluczy, tylko do odczytu:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/github_read -N "" -C "server-clone-readonly"
+cat ~/.ssh/github_read.pub
+```
+
+Skopiuj wypisany klucz publiczny i dodaj go w GitHubie: repo →
+**Settings → Deploy keys → Add deploy key** — wklej klucz, **zostaw
+odznaczone** "Allow write access" (ma być tylko do odczytu).
+
+Następnie powiedz SSH na serwerze, żeby używał tego klucza dla GitHuba:
+
+```bash
+cat >> ~/.ssh/config <<'EOF'
+Host github.com
+  IdentityFile ~/.ssh/github_read
+  IdentitiesOnly yes
+EOF
+chmod 600 ~/.ssh/config
+```
+
+### 3. Sklonuj repo — poza `public_html`
+
+Nie klonuj bezpośrednio do `public_html/` — trafiłyby tam `node_modules`,
+`.git`, pliki `.astro/.md` itd., czyli surowe źródła zamiast gotowej
+strony. Sklonuj do osobnego katalogu:
+
+```bash
+mkdir -p ~/apps
+cd ~/apps
+git clone git@github.com:brzysiek/zarzadzaniestrategiczne.git
+cd zarzadzaniestrategiczne
+```
+
+### 4. Zainstaluj zależności i zbuduj
+
+```bash
+npm ci
+npm run build
+```
+
+Powstanie katalog `dist/` z gotową statyczną stroną (tak samo jak przy
+buildzie lokalnym).
+
+### 5. Skopiuj `dist/` do `public_html`
+
+Podmień ścieżkę na faktyczny document root Twojej domeny (sprawdzisz w
+cPanel → Domains):
+
+```bash
+rsync -av --delete dist/ ~/public_html/
+```
+
+`rsync -a` sam obejmuje pliki zaczynające się od kropki (w tym
+`.htaccess`), więc nic nie trzeba włączać ręcznie. Jeśli `rsync` nie jest
+dostępny na koncie, zadziała też:
+
+```bash
+cp -a dist/. ~/public_html/
+```
+
+### 6. Kolejne aktualizacje (po pierwszym uruchomieniu)
+
+Po `git push` na `main` z Twojego komputera, na serwerze wystarczy:
+
+```bash
+cd ~/apps/zarzadzaniestrategiczne
+git pull
+npm ci
+npm run build
+rsync -av --delete dist/ ~/public_html/
+```
+
+Te same cztery komendy robi za Ciebie automatycznie workflow z Opcji A —
+gdy już potwierdzisz, że Node i ścieżki działają (czyli po przejściu
+kroków 1–5), warto przepiąć się na Opcję A i mieć to w pełni
+zautomatyzowane, zamiast logować się po każdej zmianie.
+
+---
+
 ## Domena i SSL
 
 1. **DNS**: w miejscu, gdzie zarządzasz domeną zarzadzaniestrategiczne.pl
