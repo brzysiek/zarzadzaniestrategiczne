@@ -1,0 +1,26 @@
+# Wymuś HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Niestandardowa strona 404 (Astro generuje 404.html w katalogu głównym builda)
+ErrorDocument 404 /404.html
+
+# Kompresja (mniejsze pliki = szybsze ładowanie)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/xml text/plain
+  AddOutputFilterByType DEFLATE application/javascript application/json
+  AddOutputFilterByType DEFLATE application/xml application/rss+xml
+  AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+
+# Nagłówki cache dla zasobów statycznych (CSS/JS/fonty mają w nazwie hash,
+# więc bezpiecznie można je cache'ować długo)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 1 hour"
+</IfModule>

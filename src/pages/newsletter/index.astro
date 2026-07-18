@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterForm from '../../components/NewsletterForm.astro';
+---
+
+<BaseLayout
+  title="Newsletter"
+  description="Zapisz się, żeby dostawać nowe artykuły o zarządzaniu strategicznym na maila."
+  lang="pl"
+  path="/newsletter/"
+  translationHref="/en/newsletter/"
+>
+  <h1>Newsletter</h1>
+  <p class="lede">
+    Nowe artykuły o zarządzaniu strategicznym prosto na maila — bez przeglądania strony,
+    bez śledzenia, bez spamu.
+  </p>
+  <p>
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
+    labore et dolore magna aliqua.
+  </p>
+
+  <NewsletterForm lang="pl" />
+</BaseLayout>

@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsletterForm from '../../components/NewsletterForm.astro';
+import { pillars, getPillar, type PillarId } from '../../data/pillars';
+import { formatDate } from '../../lib/reading-time';
+
+export async function getStaticPaths() {
+  return pillars.map((p) => ({ params: { pillar: p.slugPl }, props: { pillarId: p.id } }));
+}
+
+interface Props {
+  pillarId: PillarId;
+}
+
+const { pillarId } = Astro.props;
+const pillar = getPillar(pillarId);
+
+const articles = (
+  await getCollection('articlesPl', ({ data }) => !data.draft && data.pillar === pillarId)
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title={pillar.titlePl}
+  description={pillar.descriptionPl}
+  lang="pl"
+  path={`/tematy/${pillar.slugPl}/`}
+  translationHref={`/en/topics/${pillar.slugEn}/`}
+>
+  <p class="eyebrow">Temat</p>
+  <h1>{pillar.titlePl}</h1>
+  <p class="lede">{pillar.descriptionPl}</p>
+
+  <p>
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
+    labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
+    laboris nisi ut aliquip ex ea commodo consequat.
+  </p>
+  <p>
+    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+    pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt
+    mollit anim id est laborum.
+  </p>
+
+  <h2>Artykuły w tym temacie</h2>
+  {
+    articles.length === 0 && (
+      <p>
+        <em>Artykuły z tego tematu pojawią się tutaj wkrótce.</em>
+      </p>
+    )
+  }
+  <ul class="article-list">
+    {
+      articles.map((article) => (
+        <li>
+          <h3>
+            <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
+          </h3>
+          <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <NewsletterForm lang="pl" />
+</BaseLayout>

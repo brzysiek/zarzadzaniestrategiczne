@@ -1,0 +1,53 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getPillar, type PillarId } from '../data/pillars';
+import { formatDate, readingTime } from '../lib/reading-time';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: 'pl' | 'en';
+  path: string;
+  translationHref?: string;
+  pubDate: Date;
+  pillar: PillarId;
+  tags: string[];
+  body: string;
+}
+
+const { title, description, lang, path, translationHref, pubDate, pillar, tags, body } = Astro.props;
+const pillarData = getPillar(pillar);
+const pillarHref = lang === 'pl' ? `/tematy/${pillarData.slugPl}/` : `/en/topics/${pillarData.slugEn}/`;
+const pillarTitle = lang === 'pl' ? pillarData.titlePl : pillarData.titleEn;
+---
+
+<BaseLayout title={title} description={description} lang={lang} path={path} translationHref={translationHref}>
+  <article>
+    <p class="eyebrow">
+      <a class="plain" href={pillarHref}>{pillarTitle}</a>
+    </p>
+    <h1>{title}</h1>
+    <p class="article-meta">
+      {formatDate(pubDate, lang)} · {readingTime(body, lang)}
+    </p>
+
+    <slot />
+
+    {
+      tags.length > 0 && (
+        <ul class="tag-list">
+          {tags.map((tag) => <li>#{tag}</li>)}
+        </ul>
+      )
+    }
+
+    <hr />
+    <p>
+      <a href={pillarHref}>
+        {lang === 'pl' ? `← Więcej o: ${pillarTitle}` : `← More on: ${pillarTitle}`}
+      </a>
+    </p>
+  </article>
+
+  <slot name="newsletter" />
+</BaseLayout>

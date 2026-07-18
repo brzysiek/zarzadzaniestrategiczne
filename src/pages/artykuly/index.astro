@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/reading-time';
+
+const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Artykuły"
+  description="Wszystkie artykuły o zarządzaniu strategicznym, od najnowszego."
+  lang="pl"
+  path="/artykuly/"
+  translationHref="/en/articles/"
+>
+  <h1>Artykuły</h1>
+  <ul class="article-list">
+    {
+      articles.map((article) => (
+        <li>
+          <h3>
+            <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
+          </h3>
+          <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
+          <p>{article.data.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

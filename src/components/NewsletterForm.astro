@@ -1,0 +1,43 @@
+---
+interface Props {
+  lang: 'pl' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  pl: {
+    heading: 'Dostawaj artykuły na maila',
+    body: 'Nowe teksty o zarządzaniu strategicznym, 1–2 razy w tygodniu. Bez spamu, wypisz się w każdej chwili.',
+    placeholder: 'twój@email.pl',
+    cta: 'Zapisz się',
+    note: 'Zapisując się, akceptujesz naszą politykę prywatności.',
+  },
+  en: {
+    heading: 'Get new articles by email',
+    body: 'New writing on strategic management, 1–2 times a week. No spam, unsubscribe anytime.',
+    placeholder: 'you@email.com',
+    cta: 'Subscribe',
+    note: 'By subscribing you agree to our privacy policy.',
+  },
+};
+
+const t = copy[lang];
+---
+
+<div class="newsletter-box">
+  <h2>{t.heading}</h2>
+  <p>{t.body}</p>
+  <!--
+    TODO (produkcja): zastąp poniższy formularz oficjalnym embedem z MailerLite
+    (Panel MailerLite → Forms → Embedded form → skopiuj kod).
+    Zostawiony jako statyczny placeholder, żeby szablon dało się przeglądać
+    bez podpiętego konta MailerLite.
+  -->
+  <form action="#" method="post" data-newsletter-placeholder>
+    <label class="visually-hidden" for={`email-${lang}`}>Email</label>
+    <input id={`email-${lang}`} type="email" name="email" placeholder={t.placeholder} required />
+    <button type="submit">{t.cta}</button>
+  </form>
+  <p class="newsletter-note">{t.note}</p>
+</div>

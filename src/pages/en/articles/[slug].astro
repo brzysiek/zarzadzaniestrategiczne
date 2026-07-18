@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import NewsletterForm from '../../../components/NewsletterForm.astro';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articlesEn', ({ data }) => !data.draft);
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+
+const plArticles = await getCollection('articlesPl');
+const plMatch = plArticles.find((e) => e.data.translationSlug === article.data.translationSlug);
+const translationHref = plMatch ? `/artykuly/${plMatch.id}/` : undefined;
+---
+
+<ArticleLayout
+  title={article.data.title}
+  description={article.data.description}
+  lang="en"
+  path={`/en/articles/${article.id}/`}
+  translationHref={translationHref}
+  pubDate={article.data.pubDate}
+  pillar={article.data.pillar}
+  tags={article.data.tags}
+  body={article.body ?? ''}
+>
+  <Content />
+  <NewsletterForm slot="newsletter" lang="en" />
+</ArticleLayout>

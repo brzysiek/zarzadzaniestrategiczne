@@ -1,0 +1,46 @@
+---
+interface Props {
+  lang: 'pl' | 'en';
+  translationHref?: string;
+  currentPath?: string;
+}
+
+const { lang, translationHref } = Astro.props;
+
+const nav = {
+  pl: [
+    { href: '/', label: 'Start' },
+    { href: '/artykuly/', label: 'Artykuły' },
+    { href: '/o-mnie/', label: 'O mnie' },
+    { href: '/newsletter/', label: 'Newsletter' },
+  ],
+  en: [
+    { href: '/en/', label: 'Home' },
+    { href: '/en/articles/', label: 'Articles' },
+    { href: '/en/about/', label: 'About' },
+    { href: '/en/newsletter/', label: 'Newsletter' },
+  ],
+};
+
+const items = nav[lang];
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <nav>
+      <a class="site-title plain" href={lang === 'pl' ? '/' : '/en/'}>
+        Zarządzanie Strategiczne
+      </a>
+      <div class="nav-links">
+        {items.map((item) => <a href={item.href}>{item.label}</a>)}
+        {
+          translationHref && (
+            <a class="lang-switch" href={translationHref}>
+              {lang === 'pl' ? 'EN' : 'PL'}
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </div>
+</header>

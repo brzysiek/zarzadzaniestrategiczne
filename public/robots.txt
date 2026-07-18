@@ -1,0 +1,28 @@
+# Wyszukiwarki klasyczne — pełny dostęp
+User-agent: *
+Allow: /
+
+# Crawlery modeli językowych — świadomie dopuszczone (patrz llms.txt),
+# zgodnie z koncepcją: celem strony jest też widoczność w odpowiedziach AI.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://zarzadzaniestrategiczne.pl/sitemap-index.xml
