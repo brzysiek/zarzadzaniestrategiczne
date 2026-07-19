@@ -13,7 +13,7 @@ interface Props {
 
 const { title, description, lang, path, translationHref } = Astro.props;
 const canonicalURL = new URL(path, Astro.site);
-const siteName = 'Zarządzanie Strategiczne';
+const siteName = lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management';
 const fullTitle = path === '/' || path === '/en/' ? title : `${title} — ${siteName}`;
 ---
 

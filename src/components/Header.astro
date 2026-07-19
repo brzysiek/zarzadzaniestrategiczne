@@ -31,7 +31,7 @@ const items = nav[lang];
   <div class="wrap">
     <nav>
       <a class="site-title plain" href={lang === 'pl' ? '/' : '/en/'}>
-        Zarządzanie Strategiczne
+        {lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management'}
       </a>
       <div class="nav-links">
         {items.map((item) => <a href={item.href}>{item.label}</a>)}
