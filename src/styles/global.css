@@ -2,12 +2,9 @@
 @import '@fontsource/ibm-plex-sans/400-italic.css';
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-sans/600.css';
-@import '@fontsource/ibm-plex-serif/500.css';
-@import '@fontsource/ibm-plex-serif/600.css';
-@import '@fontsource/ibm-plex-serif/600-italic.css';
 
 :root {
-  --color-bg: #fbfaf7;
+  --color-bg: #fdfcfa;
   --color-bg-raised: #ffffff;
   --color-text: #1c1a17;
   --color-text-muted: #6b6459;
@@ -18,7 +15,7 @@
   --measure: 46rem;
   --header-measure: 74rem;
   --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 * {

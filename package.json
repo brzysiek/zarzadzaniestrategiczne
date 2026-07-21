@@ -16,7 +16,6 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource/ibm-plex-sans": "^5.2.5",
-    "@fontsource/ibm-plex-serif": "^5.2.5",
     "astro": "^7.1.1"
   }
 }
