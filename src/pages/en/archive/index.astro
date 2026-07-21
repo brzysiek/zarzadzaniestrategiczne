@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { toListEntries } from '../../../lib/entries';
+import { groupByYearMonth } from '../../../lib/archive';
+
+const articles = await getCollection('articlesEn', ({ data }) => !data.draft);
+const caseStudies = await getCollection('caseStudiesEn', ({ data }) => !data.draft);
+
+const entries = [
+  ...toListEntries(articles, 'article', '/en/articles/'),
+  ...toListEntries(caseStudies, 'case-study', '/en/case-studies/'),
+];
+
+const groups = groupByYearMonth(entries, 'en');
+---
+
+<BaseLayout
+  title="Archive"
+  description="All articles and case studies, grouped year by year, month by month."
+  lang="en"
+  path="/en/archive/"
+  translationHref="/archiwum/"
+>
+  <h1>Archive</h1>
+  <p class="lede">Everything in one place, newest first.</p>
+
+  {
+    groups.length === 0 ? (
+      <p>
+        <em>The archive will appear here once we publish the first posts.</em>
+      </p>
+    ) : (
+      groups.map((group) => (
+        <div>
+          <p class="archive-year">{group.year}</p>
+          {group.months.map((month) => (
+            <div>
+              <p class="archive-month">{month.label}</p>
+              <ul class="archive-list">
+                {month.entries.map((entry) => (
+                  <li>
+                    <span class="archive-date">{String(entry.pubDate.getDate()).padStart(2, '0')}</span>
+                    <a href={entry.href}>{entry.title}</a>
+                    {entry.kind === 'case-study' && <span class="archive-badge">· case study</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import EntryLayout from '../../../layouts/EntryLayout.astro';
+import NewsletterForm from '../../../components/NewsletterForm.astro';
+
+export async function getStaticPaths() {
+  const caseStudies = await getCollection('caseStudiesEn', ({ data }) => !data.draft);
+  return caseStudies.map((caseStudy) => ({ params: { slug: caseStudy.id }, props: { caseStudy } }));
+}
+
+const { caseStudy } = Astro.props;
+const { Content } = await render(caseStudy);
+
+const plCaseStudies = await getCollection('caseStudiesPl');
+const plMatch = plCaseStudies.find((e) => e.data.translationSlug === caseStudy.data.translationSlug);
+const translationHref = plMatch ? `/case-studies/${plMatch.id}/` : undefined;
+---
+
+<EntryLayout
+  title={caseStudy.data.title}
+  description={caseStudy.data.description}
+  lang="en"
+  path={`/en/case-studies/${caseStudy.id}/`}
+  translationHref={translationHref}
+  pubDate={caseStudy.data.pubDate}
+  pillar={caseStudy.data.pillar}
+  tags={caseStudy.data.tags}
+  body={caseStudy.body ?? ''}
+  kind="case-study"
+>
+  <Content />
+  <NewsletterForm slot="newsletter" lang="en" />
+</EntryLayout>

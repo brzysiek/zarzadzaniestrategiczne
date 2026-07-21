@@ -1,15 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { formatDate } from '../../../lib/reading-time';
-import { excerpt } from '../../../lib/excerpt';
+import EntryList from '../../../components/EntryList.astro';
+import { toListEntries, byDateDesc } from '../../../lib/entries';
 import { slugify } from '../../../lib/slugify';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articlesEn', ({ data }) => !data.draft);
+  const caseStudies = await getCollection('caseStudiesEn', ({ data }) => !data.draft);
   const tagBySlug = new Map<string, string>();
-  for (const article of articles) {
-    for (const tag of article.data.tags) {
+  for (const item of [...articles, ...caseStudies]) {
+    for (const tag of item.data.tags) {
       tagBySlug.set(slugify(tag), tag);
     }
   }
@@ -25,14 +26,21 @@ interface Props {
 
 const { tag } = Astro.props;
 
-const articles = (
-  await getCollection('articlesEn', ({ data }) => !data.draft && data.tags.includes(tag))
-).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const articles = await getCollection('articlesEn', ({ data }) => !data.draft && data.tags.includes(tag));
+const caseStudies = await getCollection(
+  'caseStudiesEn',
+  ({ data }) => !data.draft && data.tags.includes(tag),
+);
+
+const entries = [
+  ...toListEntries(articles, 'article', '/en/articles/'),
+  ...toListEntries(caseStudies, 'case-study', '/en/case-studies/'),
+].sort(byDateDesc);
 ---
 
 <BaseLayout
   title={`#${tag}`}
-  description={`Strategic management articles tagged "${tag}".`}
+  description={`Strategic management articles and case studies tagged "${tag}".`}
   lang="en"
   path={`/en/tags/${slugify(tag)}/`}
 >
@@ -41,17 +49,5 @@ const articles = (
   </p>
   <h1>#{tag}</h1>
 
-  <ul class="article-list">
-    {
-      articles.map((article) => (
-        <li>
-          <h3>
-            <a href={`/en/articles/${article.id}/`}>{article.data.title}</a>
-          </h3>
-          <p class="article-meta">{formatDate(article.data.pubDate, 'en')}</p>
-          <p>{excerpt(article.body ?? '')}</p>
-        </li>
-      ))
-    }
-  </ul>
+  <EntryList entries={entries} lang="en" showBadge />
 </BaseLayout>

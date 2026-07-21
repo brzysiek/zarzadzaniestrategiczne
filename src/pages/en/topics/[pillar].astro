@@ -2,9 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import NewsletterForm from '../../../components/NewsletterForm.astro';
+import EntryList from '../../../components/EntryList.astro';
 import { pillars, getPillar, type PillarId } from '../../../data/pillars';
-import { formatDate } from '../../../lib/reading-time';
-import { excerpt } from '../../../lib/excerpt';
+import { toListEntries, byDateDesc } from '../../../lib/entries';
 
 export async function getStaticPaths() {
   return pillars.map((p) => ({ params: { pillar: p.slugEn }, props: { pillarId: p.id } }));
@@ -17,9 +17,19 @@ interface Props {
 const { pillarId } = Astro.props;
 const pillar = getPillar(pillarId);
 
-const articles = (
-  await getCollection('articlesEn', ({ data }) => !data.draft && data.pillar === pillarId)
-).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const articles = await getCollection(
+  'articlesEn',
+  ({ data }) => !data.draft && data.pillar === pillarId,
+);
+const caseStudies = await getCollection(
+  'caseStudiesEn',
+  ({ data }) => !data.draft && data.pillar === pillarId,
+);
+
+const entries = [
+  ...toListEntries(articles, 'article', '/en/articles/'),
+  ...toListEntries(caseStudies, 'case-study', '/en/case-studies/'),
+].sort(byDateDesc);
 ---
 
 <BaseLayout
@@ -46,27 +56,15 @@ const articles = (
     mollit anim id est laborum.
   </p>
 
-  <h2>Articles in this topic</h2>
+  <h2>Articles and case studies in this topic</h2>
   {
-    articles.length === 0 && (
+    entries.length === 0 && (
       <p>
-        <em>Articles on this topic will appear here soon.</em>
+        <em>Writing on this topic will appear here soon.</em>
       </p>
     )
   }
-  <ul class="article-list">
-    {
-      articles.map((article) => (
-        <li>
-          <h3>
-            <a href={`/en/articles/${article.id}/`}>{article.data.title}</a>
-          </h3>
-          <p class="article-meta">{formatDate(article.data.pubDate, 'en')}</p>
-          <p>{excerpt(article.body ?? '')}</p>
-        </li>
-      ))
-    }
-  </ul>
+  <EntryList entries={entries} lang="en" showBadge />
 
   <NewsletterForm lang="en" />
 </BaseLayout>

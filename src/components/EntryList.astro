@@ -1,0 +1,47 @@
+---
+import { formatShortDate } from '../lib/reading-time';
+import { slugify } from '../lib/slugify';
+import type { ListEntry } from '../lib/entries';
+
+interface Props {
+  entries: ListEntry[];
+  lang: 'pl' | 'en';
+  showBadge?: boolean;
+  showTags?: boolean;
+  filterable?: boolean;
+  listId?: string;
+}
+
+const { entries, lang, showBadge = false, showTags = false, filterable = false, listId } = Astro.props;
+const badgeLabel = 'Case study';
+const tagHrefBase = lang === 'pl' ? '/tagi/' : '/en/tags/';
+---
+
+<ul class="entry-list" id={listId}>
+  {
+    entries.map((entry) => (
+      <li
+        data-title={filterable ? entry.title.toLowerCase() : undefined}
+        data-tags={filterable ? entry.tags.join(' ').toLowerCase() : undefined}
+      >
+        <span class="entry-date">{formatShortDate(entry.pubDate, lang)}</span>
+        <div>
+          {showBadge && entry.kind === 'case-study' && <span class="badge">{badgeLabel}</span>}
+          <h3>
+            <a href={entry.href}>{entry.title}</a>
+          </h3>
+          <p>{entry.excerpt}</p>
+          {showTags && entry.tags.length > 0 && (
+            <ul class="tag-list">
+              {entry.tags.map((tag) => (
+                <li>
+                  <a href={`${tagHrefBase}${slugify(tag)}/`}>#{tag}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>

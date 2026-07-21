@@ -9,19 +9,32 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="wrap">
-    <span>&copy; {year} {lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management'}</span>
-    {
-      lang === 'pl' ? (
-        <span>
-          <a href="/polityka-prywatnosci/">Polityka prywatności</a> ·{' '}
-          <a href="https://brzyski.com" rel="noopener">brzyski.com</a>
-        </span>
-      ) : (
-        <span>
-          <a href="/en/privacy-policy/">Privacy Policy</a> ·{' '}
-          <a href="https://brzyski.com" rel="noopener">brzyski.com</a>
-        </span>
-      )
-    }
+    <p class="tagline">
+      {
+        lang === 'pl'
+          ? 'Popularyzuję zarządzanie strategiczne przez przykłady, które faktycznie się wydarzyły.'
+          : 'I popularize strategic management through examples that actually happened.'
+      }
+    </p>
+    <div class="footer-row">
+      <span>&copy; {year} {lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management'}</span>
+      {
+        lang === 'pl' ? (
+          <span>
+            <a href="/tematy/">Tematy</a> ·{' '}
+            <a href="/archiwum/">Archiwum</a> ·{' '}
+            <a href="/polityka-prywatnosci/">Polityka prywatności</a> ·{' '}
+            <a href="https://brzyski.com" rel="noopener">brzyski.com</a>
+          </span>
+        ) : (
+          <span>
+            <a href="/en/topics/">Topics</a> ·{' '}
+            <a href="/en/archive/">Archive</a> ·{' '}
+            <a href="/en/privacy-policy/">Privacy Policy</a> ·{' '}
+            <a href="https://brzyski.com" rel="noopener">brzyski.com</a>
+          </span>
+        )
+      }
+    </div>
   </div>
 </footer>

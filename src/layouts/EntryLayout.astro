@@ -14,18 +14,31 @@ interface Props {
   pillar: PillarId;
   tags: string[];
   body: string;
+  kind?: 'article' | 'case-study';
 }
 
-const { title, description, lang, path, translationHref, pubDate, pillar, tags, body } = Astro.props;
+const {
+  title,
+  description,
+  lang,
+  path,
+  translationHref,
+  pubDate,
+  pillar,
+  tags,
+  body,
+  kind = 'article',
+} = Astro.props;
 const pillarData = getPillar(pillar);
 const pillarHref = lang === 'pl' ? `/tematy/${pillarData.slugPl}/` : `/en/topics/${pillarData.slugEn}/`;
 const pillarTitle = lang === 'pl' ? pillarData.titlePl : pillarData.titleEn;
+const eyebrowText = kind === 'case-study' ? `Case study — ${pillarTitle}` : pillarTitle;
 ---
 
 <BaseLayout title={title} description={description} lang={lang} path={path} translationHref={translationHref}>
   <article>
     <p class="eyebrow">
-      <a class="plain" href={pillarHref}>{pillarTitle}</a>
+      <a class="plain" href={pillarHref}>{eyebrowText}</a>
     </p>
     <h1>{title}</h1>
     <p class="article-meta">

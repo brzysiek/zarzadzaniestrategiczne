@@ -2,7 +2,6 @@
 interface Props {
   lang: 'pl' | 'en';
   translationHref?: string;
-  currentPath?: string;
 }
 
 const { lang, translationHref } = Astro.props;
@@ -10,39 +9,41 @@ const { lang, translationHref } = Astro.props;
 const nav = {
   pl: [
     { href: '/', label: 'Start' },
+    { href: '/case-studies/', label: 'Case studies' },
     { href: '/artykuly/', label: 'Artykuły' },
-    { href: '/tematy/', label: 'Tematy' },
     { href: '/o-mnie/', label: 'O mnie' },
-    { href: '/newsletter/', label: 'Newsletter' },
   ],
   en: [
     { href: '/en/', label: 'Home' },
+    { href: '/en/case-studies/', label: 'Case studies' },
     { href: '/en/articles/', label: 'Articles' },
-    { href: '/en/topics/', label: 'Topics' },
     { href: '/en/about/', label: 'About' },
-    { href: '/en/newsletter/', label: 'Newsletter' },
   ],
 };
 
 const items = nav[lang];
+const newsletterHref = lang === 'pl' ? '/newsletter/' : '/en/newsletter/';
 ---
 
 <header class="site-header">
-  <div class="wrap">
-    <nav>
-      <a class="site-title plain" href={lang === 'pl' ? '/' : '/en/'}>
-        {lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management'}
-      </a>
-      <div class="nav-links">
-        {items.map((item) => <a href={item.href}>{item.label}</a>)}
-        {
-          translationHref && (
-            <a class="lang-switch" href={translationHref}>
-              {lang === 'pl' ? 'EN' : 'PL'}
-            </a>
-          )
-        }
-      </div>
+  <div class="header-grid">
+    <a class="site-title plain" href={lang === 'pl' ? '/' : '/en/'}>
+      {lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management'}
+    </a>
+    <nav class="nav-links">
+      {items.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
+    <div class="header-cta">
+      {
+        translationHref && (
+          <a class="lang-switch" href={translationHref}>
+            {lang === 'pl' ? 'EN' : 'PL'}
+          </a>
+        )
+      }
+      <a class="btn-newsletter" href={newsletterHref}>
+        <span class="long">{lang === 'pl' ? 'Zapisz się na ' : 'Subscribe to the '}</span>Newsletter
+      </a>
+    </div>
   </div>
 </header>

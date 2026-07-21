@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import EntryLayout from '../../../layouts/EntryLayout.astro';
 import NewsletterForm from '../../../components/NewsletterForm.astro';
 
 export async function getStaticPaths() {
@@ -16,7 +16,7 @@ const plMatch = plArticles.find((e) => e.data.translationSlug === article.data.t
 const translationHref = plMatch ? `/artykuly/${plMatch.id}/` : undefined;
 ---
 
-<ArticleLayout
+<EntryLayout
   title={article.data.title}
   description={article.data.description}
   lang="en"
@@ -29,4 +29,4 @@ const translationHref = plMatch ? `/artykuly/${plMatch.id}/` : undefined;
 >
   <Content />
   <NewsletterForm slot="newsletter" lang="en" />
-</ArticleLayout>
+</EntryLayout>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryList from '../../components/EntryList.astro';
+import { toListEntries, byDateDesc } from '../../lib/entries';
+
+const caseStudies = await getCollection('caseStudiesPl', ({ data }) => !data.draft);
+const entries = toListEntries(caseStudies, 'case-study', '/case-studies/').sort(byDateDesc);
+---
+
+<BaseLayout
+  title="Case studies"
+  description="Prawdziwe przykłady decyzji strategicznych — case study po case study."
+  lang="pl"
+  path="/case-studies/"
+  translationHref="/en/case-studies/"
+>
+  <h1>Case studies</h1>
+  <p class="lede">
+    Zarządzanie strategiczne widziane na przykładach: decyzje, które zapadły, dane, które je
+    uzasadniały, i skutki, które przyszły później.
+  </p>
+
+  {
+    entries.length === 0 ? (
+      <p>
+        <em>Pierwsze case studies pojawią się tutaj wkrótce.</em>
+      </p>
+    ) : (
+      <EntryList entries={entries} lang="pl" showTags />
+    )
+  }
+</BaseLayout>

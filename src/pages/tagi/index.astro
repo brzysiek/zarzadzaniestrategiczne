@@ -4,10 +4,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { slugify } from '../../lib/slugify';
 
 const articles = await getCollection('articlesPl', ({ data }) => !data.draft);
+const caseStudies = await getCollection('caseStudiesPl', ({ data }) => !data.draft);
 
 const tagCounts = new Map<string, number>();
-for (const article of articles) {
-  for (const tag of article.data.tags) {
+for (const item of [...articles, ...caseStudies]) {
+  for (const tag of item.data.tags) {
     tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
   }
 }

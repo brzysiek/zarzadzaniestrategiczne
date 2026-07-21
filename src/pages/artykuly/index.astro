@@ -1,13 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate } from '../../lib/reading-time';
-import { excerpt } from '../../lib/excerpt';
-import { slugify } from '../../lib/slugify';
+import EntryList from '../../components/EntryList.astro';
+import { toListEntries, byDateDesc } from '../../lib/entries';
 
-const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const articles = await getCollection('articlesPl', ({ data }) => !data.draft);
+const entries = toListEntries(articles, 'article', '/artykuly/').sort(byDateDesc);
 ---
 
 <BaseLayout
@@ -19,7 +17,8 @@ const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).
 >
   <h1>Artykuły</h1>
   <p class="lede">
-    Wszystkie teksty od najnowszego. Możesz też <a href="/tagi/">przeglądać wg tagów</a>.
+    Wszystkie teksty od najnowszego. Możesz też <a href="/tagi/">przeglądać wg tagów</a> albo
+    zobaczyć <a href="/case-studies/">case studies</a>.
   </p>
 
   <div class="filter-bar">
@@ -29,30 +28,7 @@ const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).
 
   <p class="filter-empty" id="article-filter-empty">Brak artykułów pasujących do szukanej frazy.</p>
 
-  <ul class="article-list" id="article-list">
-    {
-      articles.map((article) => (
-        <li data-title={article.data.title.toLowerCase()} data-tags={article.data.tags.join(' ').toLowerCase()}>
-          <h3>
-            <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
-          </h3>
-          <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
-          <p>{excerpt(article.body ?? '')}</p>
-          {
-            article.data.tags.length > 0 && (
-              <ul class="tag-list">
-                {article.data.tags.map((tag) => (
-                  <li>
-                    <a href={`/tagi/${slugify(tag)}/`}>#{tag}</a>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
-        </li>
-      ))
-    }
-  </ul>
+  <EntryList entries={entries} lang="pl" showTags filterable listId="article-list" />
 </BaseLayout>
 
 <script>

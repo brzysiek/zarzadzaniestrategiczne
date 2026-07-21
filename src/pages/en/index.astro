@@ -2,53 +2,79 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterForm from '../../components/NewsletterForm.astro';
+import EntryList from '../../components/EntryList.astro';
 import { pillars } from '../../data/pillars';
-import { formatDate } from '../../lib/reading-time';
+import { formatDate, readingTime } from '../../lib/reading-time';
 import { excerpt } from '../../lib/excerpt';
+import { toListEntries, byDateDesc } from '../../lib/entries';
 
-const articles = (await getCollection('articlesEn', ({ data }) => !data.draft)).sort(
+const articles = await getCollection('articlesEn', ({ data }) => !data.draft);
+const caseStudies = (await getCollection('caseStudiesEn', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+const featured = caseStudies[0];
+
+const recent = [
+  ...toListEntries(articles, 'article', '/en/articles/'),
+  ...toListEntries(caseStudies.slice(featured ? 1 : 0), 'case-study', '/en/case-studies/'),
+]
+  .sort(byDateDesc)
+  .slice(0, 6);
 ---
 
 <BaseLayout
-  title="Strategic Management — writing for people who build and execute strategy"
-  description="Weekly articles on strategic management: planning, execution, and building competitive advantage."
+  title="Strategic Management — case studies and writing for people who build strategy"
+  description="I popularize strategic management through real case studies: the decisions, the data behind them, and the consequences that followed."
   lang="en"
   path="/en/"
   translationHref="/"
 >
-  <p class="lede">
-    I write about strategic management — planning, execution, and the decisions that actually
-    shape a company's direction. No jargon, no filler.
-  </p>
+  <section class="hero">
+    <p class="eyebrow">Mission</p>
+    <h1>Strategy you can see in action — not just in theory.</h1>
+    <p class="sub">
+      I teach strategic management through real case studies: the decisions that were made, the
+      data behind them, and the consequences that followed. I write for people who build and
+      execute strategy — not just read about it.
+    </p>
+    <p class="credibility">
+      Consultant and board advisor. Over a decade at the table where strategic decisions get made.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="/en/newsletter/">Subscribe to the newsletter</a>
+      <a class="btn-secondary" href="/en/case-studies/">See case studies →</a>
+    </div>
+  </section>
 
-  <h2>Latest articles</h2>
-  <ul class="article-list">
-    {
-      articles.map((article) => (
-        <li>
-          <h3>
-            <a href={`/en/articles/${article.id}/`}>{article.data.title}</a>
-          </h3>
-          <p class="article-meta">{formatDate(article.data.pubDate, 'en')}</p>
-          <p>{excerpt(article.body ?? '')}</p>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    featured && (
+      <article class="featured">
+        <p class="eyebrow">Case study</p>
+        <h2>
+          <a href={`/en/case-studies/${featured.id}/`}>{featured.data.title}</a>
+        </h2>
+        <p class="dek">{excerpt(featured.body ?? '')}</p>
+        <p class="meta">
+          {formatDate(featured.data.pubDate, 'en')} · {readingTime(featured.body ?? '', 'en')}
+        </p>
+      </article>
+    )
+  }
 
-  <h2>Topics</h2>
-  <div class="pillar-grid">
-    {
-      pillars.map((pillar) => (
-        <a class="pillar-card" href={`/en/topics/${pillar.slugEn}/`}>
-          <h3>{pillar.titleEn}</h3>
-          <p>{pillar.descriptionEn}</p>
-        </a>
-      ))
-    }
-  </div>
+  <h2 class="section-head">Latest</h2>
+  <EntryList entries={recent} lang="en" showBadge />
 
   <NewsletterForm lang="en" />
+
+  <p class="topics-footnote">
+    Articles are also grouped by topic:{' '}
+    {
+      pillars.map((pillar, i) => (
+        <>
+          <a href={`/en/topics/${pillar.slugEn}/`}>{pillar.titleEn}</a>
+          {i < pillars.length - 1 && <span class="sep">·</span>}
+        </>
+      ))
+    }
+  </p>
 </BaseLayout>

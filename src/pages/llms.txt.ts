@@ -11,12 +11,15 @@ export const GET: APIRoute = async ({ site }) => {
   const articlesPl = (await getCollection('articlesPl', ({ data }) => !data.draft)).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
+  const caseStudiesPl = (await getCollection('caseStudiesPl', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
 
   const lines: string[] = [];
   lines.push('# Zarządzanie Strategiczne');
   lines.push('');
   lines.push(
-    '> Blog o zarządzaniu strategicznym (planowanie, wdrażanie, przewaga konkurencyjna) publikowany po polsku i angielsku. Newsletter: ' +
+    '> Popularyzacja zarządzania strategicznego przez case studies oraz artykuły (planowanie, wdrażanie, przewaga konkurencyjna), publikowana po polsku i angielsku. Newsletter: ' +
       base +
       '/newsletter/',
   );
@@ -24,6 +27,13 @@ export const GET: APIRoute = async ({ site }) => {
   lines.push('## Tematy (pillar pages)');
   for (const pillar of pillars) {
     lines.push(`- [${pillar.titlePl}](${base}/tematy/${pillar.slugPl}/): ${pillar.descriptionPl}`);
+  }
+  lines.push('');
+  lines.push('## Case studies');
+  for (const caseStudy of caseStudiesPl) {
+    lines.push(
+      `- [${caseStudy.data.title}](${base}/case-studies/${caseStudy.id}/): ${caseStudy.data.description}`,
+    );
   }
   lines.push('');
   lines.push('## Artykuły');

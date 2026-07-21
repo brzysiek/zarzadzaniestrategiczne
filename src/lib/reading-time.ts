@@ -11,3 +11,10 @@ export function formatDate(date: Date, lang: 'pl' | 'en' = 'pl'): string {
     day: 'numeric',
   }).format(date);
 }
+
+export function formatShortDate(date: Date, lang: 'pl' | 'en' = 'pl'): string {
+  return new Intl.DateTimeFormat(lang === 'pl' ? 'pl-PL' : 'en-GB', {
+    day: '2-digit',
+    month: 'short',
+  }).format(date);
+}

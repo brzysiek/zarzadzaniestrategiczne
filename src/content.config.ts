@@ -28,4 +28,16 @@ const articlesEn = defineCollection({
   schema: articleSchema,
 });
 
-export const collections = { articlesPl, articlesEn };
+const caseStudySchema = articleSchema;
+
+const caseStudiesPl = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/case-studies/pl' }),
+  schema: caseStudySchema,
+});
+
+const caseStudiesEn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/case-studies/en' }),
+  schema: caseStudySchema,
+});
+
+export const collections = { articlesPl, articlesEn, caseStudiesPl, caseStudiesEn };

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EntryList from '../../../components/EntryList.astro';
+import { toListEntries, byDateDesc } from '../../../lib/entries';
+
+const caseStudies = await getCollection('caseStudiesEn', ({ data }) => !data.draft);
+const entries = toListEntries(caseStudies, 'case-study', '/en/case-studies/').sort(byDateDesc);
+---
+
+<BaseLayout
+  title="Case Studies"
+  description="Real examples of strategic decisions — one case study at a time."
+  lang="en"
+  path="/en/case-studies/"
+  translationHref="/case-studies/"
+>
+  <h1>Case Studies</h1>
+  <p class="lede">
+    Strategic management seen through examples: the decisions that were made, the data behind
+    them, and the consequences that followed.
+  </p>
+
+  {
+    entries.length === 0 ? (
+      <p>
+        <em>The first case studies will appear here soon.</em>
+      </p>
+    ) : (
+      <EntryList entries={entries} lang="en" showTags />
+    )
+  }
+</BaseLayout>

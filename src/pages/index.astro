@@ -2,53 +2,80 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
+import EntryList from '../components/EntryList.astro';
 import { pillars } from '../data/pillars';
-import { formatDate } from '../lib/reading-time';
+import { formatDate, readingTime } from '../lib/reading-time';
 import { excerpt } from '../lib/excerpt';
+import { toListEntries, byDateDesc } from '../lib/entries';
 
-const articles = (await getCollection('articlesPl', ({ data }) => !data.draft)).sort(
+const articles = await getCollection('articlesPl', ({ data }) => !data.draft);
+const caseStudies = (await getCollection('caseStudiesPl', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+const featured = caseStudies[0];
+
+const recent = [
+  ...toListEntries(articles, 'article', '/artykuly/'),
+  ...toListEntries(caseStudies.slice(featured ? 1 : 0), 'case-study', '/case-studies/'),
+]
+  .sort(byDateDesc)
+  .slice(0, 6);
 ---
 
 <BaseLayout
-  title="Zarządzanie Strategiczne — teksty o strategii dla ludzi, którzy ją tworzą i wdrażają"
-  description="Cotygodniowe artykuły o zarządzaniu strategicznym: planowaniu, wdrażaniu strategii i budowaniu przewagi konkurencyjnej."
+  title="Zarządzanie Strategiczne — case studies i teksty dla ludzi, którzy tworzą strategię"
+  description="Popularyzuję zarządzanie strategiczne przez prawdziwe case studies: decyzje, dane, które je uzasadniały, i skutki, które przyszły później."
   lang="pl"
   path="/"
   translationHref="/en/"
 >
-  <p class="lede">
-    Piszę o zarządzaniu strategicznym — planowaniu, wdrażaniu i decyzjach, które faktycznie
-    decydują o kierunku firmy. Bez żargonu, bez lania wody.
-  </p>
+  <section class="hero">
+    <p class="eyebrow">Misja</p>
+    <h1>Strategia, którą widać w działaniu — nie tylko w teorii.</h1>
+    <p class="sub">
+      Uczę zarządzania strategicznego przez prawdziwe case studies: decyzje, które zapadły, dane,
+      które je uzasadniały, i skutki, które przyszły później. Piszę dla ludzi, którzy tworzą i
+      wdrażają strategię — nie tylko czytają o niej.
+    </p>
+    <p class="credibility">
+      Konsultant i doradca zarządów. Kilkanaście lat przy stole, przy którym zapadają decyzje
+      strategiczne.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="/newsletter/">Zapisz się na newsletter</a>
+      <a class="btn-secondary" href="/case-studies/">Zobacz case studies →</a>
+    </div>
+  </section>
 
-  <h2>Ostatnie artykuły</h2>
-  <ul class="article-list">
-    {
-      articles.map((article) => (
-        <li>
-          <h3>
-            <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
-          </h3>
-          <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
-          <p>{excerpt(article.body ?? '')}</p>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    featured && (
+      <article class="featured">
+        <p class="eyebrow">Case study</p>
+        <h2>
+          <a href={`/case-studies/${featured.id}/`}>{featured.data.title}</a>
+        </h2>
+        <p class="dek">{excerpt(featured.body ?? '')}</p>
+        <p class="meta">
+          {formatDate(featured.data.pubDate, 'pl')} · {readingTime(featured.body ?? '', 'pl')}
+        </p>
+      </article>
+    )
+  }
 
-  <h2>Tematy</h2>
-  <div class="pillar-grid">
-    {
-      pillars.map((pillar) => (
-        <a class="pillar-card" href={`/tematy/${pillar.slugPl}/`}>
-          <h3>{pillar.titlePl}</h3>
-          <p>{pillar.descriptionPl}</p>
-        </a>
-      ))
-    }
-  </div>
+  <h2 class="section-head">Najnowsze</h2>
+  <EntryList entries={recent} lang="pl" showBadge />
 
   <NewsletterForm lang="pl" />
+
+  <p class="topics-footnote">
+    Artykuły są też pogrupowane tematycznie:{' '}
+    {
+      pillars.map((pillar, i) => (
+        <>
+          <a href={`/tematy/${pillar.slugPl}/`}>{pillar.titlePl}</a>
+          {i < pillars.length - 1 && <span class="sep">·</span>}
+        </>
+      ))
+    }
+  </p>
 </BaseLayout>

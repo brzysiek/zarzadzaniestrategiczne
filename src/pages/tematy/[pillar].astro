@@ -2,9 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NewsletterForm from '../../components/NewsletterForm.astro';
+import EntryList from '../../components/EntryList.astro';
 import { pillars, getPillar, type PillarId } from '../../data/pillars';
-import { formatDate } from '../../lib/reading-time';
-import { excerpt } from '../../lib/excerpt';
+import { toListEntries, byDateDesc } from '../../lib/entries';
 
 export async function getStaticPaths() {
   return pillars.map((p) => ({ params: { pillar: p.slugPl }, props: { pillarId: p.id } }));
@@ -17,9 +17,19 @@ interface Props {
 const { pillarId } = Astro.props;
 const pillar = getPillar(pillarId);
 
-const articles = (
-  await getCollection('articlesPl', ({ data }) => !data.draft && data.pillar === pillarId)
-).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const articles = await getCollection(
+  'articlesPl',
+  ({ data }) => !data.draft && data.pillar === pillarId,
+);
+const caseStudies = await getCollection(
+  'caseStudiesPl',
+  ({ data }) => !data.draft && data.pillar === pillarId,
+);
+
+const entries = [
+  ...toListEntries(articles, 'article', '/artykuly/'),
+  ...toListEntries(caseStudies, 'case-study', '/case-studies/'),
+].sort(byDateDesc);
 ---
 
 <BaseLayout
@@ -46,27 +56,15 @@ const articles = (
     mollit anim id est laborum.
   </p>
 
-  <h2>Artykuły w tym temacie</h2>
+  <h2>Artykuły i case studies w tym temacie</h2>
   {
-    articles.length === 0 && (
+    entries.length === 0 && (
       <p>
-        <em>Artykuły z tego tematu pojawią się tutaj wkrótce.</em>
+        <em>Teksty z tego tematu pojawią się tutaj wkrótce.</em>
       </p>
     )
   }
-  <ul class="article-list">
-    {
-      articles.map((article) => (
-        <li>
-          <h3>
-            <a href={`/artykuly/${article.id}/`}>{article.data.title}</a>
-          </h3>
-          <p class="article-meta">{formatDate(article.data.pubDate, 'pl')}</p>
-          <p>{excerpt(article.body ?? '')}</p>
-        </li>
-      ))
-    }
-  </ul>
+  <EntryList entries={entries} lang="pl" showBadge />
 
   <NewsletterForm lang="pl" />
 </BaseLayout>
