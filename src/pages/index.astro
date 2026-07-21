@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
 import EntryList from '../components/EntryList.astro';
-import { pillars } from '../data/pillars';
+import { pillars, pillarHref } from '../data/pillars';
+import { author } from '../data/author';
 import { formatDate, readingTime } from '../lib/reading-time';
 import { excerpt } from '../lib/excerpt';
 import { toListEntries, byDateDesc } from '../lib/entries';
@@ -20,6 +21,25 @@ const recent = [
 ]
   .sort(byDateDesc)
   .slice(0, 6);
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? '';
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: author.orgName,
+  url: author.website,
+  founder: { '@type': 'Person', name: author.name },
+  sameAs: [author.website, author.linkedIn],
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Zarządzanie Strategiczne',
+  url: `${siteUrl}/`,
+  inLanguage: 'pl',
+};
 ---
 
 <BaseLayout
@@ -29,6 +49,9 @@ const recent = [
   path="/"
   translationHref="/en/"
 >
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(organizationSchema)} />
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(websiteSchema)} />
+
   <section class="hero">
     <p class="eyebrow">Misja</p>
     <h1>Strategia, którą widać w działaniu — nie tylko w teorii.</h1>
@@ -72,7 +95,7 @@ const recent = [
     {
       pillars.map((pillar, i) => (
         <>
-          <a href={`/tematy/${pillar.slugPl}/`}>{pillar.titlePl}</a>
+          <a href={pillarHref(pillar, 'pl')}>{pillar.titlePl}</a>
           {i < pillars.length - 1 && <span class="sep">·</span>}
         </>
       ))

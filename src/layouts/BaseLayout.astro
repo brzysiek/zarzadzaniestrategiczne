@@ -32,6 +32,11 @@ const fullTitle = path === '/' || path === '/en/' ? title : `${title} — ${site
         <>
           <link rel="alternate" hreflang={lang === 'pl' ? 'en' : 'pl'} href={new URL(translationHref, Astro.site).toString()} />
           <link rel="alternate" hreflang={lang} href={canonicalURL.toString()} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={lang === 'pl' ? canonicalURL.toString() : new URL(translationHref, Astro.site).toString()}
+          />
         </>
       )
     }
@@ -44,6 +49,8 @@ const fullTitle = path === '/' || path === '/en/' ? title : `${title} — ${site
 
     <link rel="alternate" type="application/rss+xml" title="RSS (PL)" href="/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="RSS (EN)" href="/en/rss.xml" />
+
+    <slot name="head" />
   </head>
   <body>
     <Header lang={lang} translationHref={translationHref} />

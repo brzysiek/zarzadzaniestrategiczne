@@ -66,3 +66,12 @@ export function getPillar(id: PillarId): Pillar {
   if (!pillar) throw new Error(`Unknown pillar id: ${id}`);
   return pillar;
 }
+
+// The "what-is-strategic-management" pillar has a dedicated flagship article
+// at the site root instead of the generic /tematy/[pillar]/ hub page.
+export function pillarHref(pillar: Pillar, lang: 'pl' | 'en'): string {
+  if (pillar.id === 'what-is-strategic-management') {
+    return lang === 'pl' ? '/czym-jest-zarzadzanie-strategiczne/' : '/en/what-is-strategic-management/';
+  }
+  return lang === 'pl' ? `/tematy/${pillar.slugPl}/` : `/en/topics/${pillar.slugEn}/`;
+}

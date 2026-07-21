@@ -1,0 +1,167 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { author } from '../data/author';
+import { formatDate } from '../lib/reading-time';
+import '../styles/global.css';
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Frontmatter {
+  title: string;
+  description: string;
+  lang: 'pl' | 'en';
+  path: string;
+  translationHref?: string;
+  datePublished: string;
+  dateModified: string;
+  ogImage: string;
+  faq: FaqItem[];
+}
+
+const { frontmatter } = Astro.props as { frontmatter: Frontmatter };
+const {
+  title,
+  description,
+  lang,
+  path,
+  translationHref,
+  datePublished,
+  dateModified,
+  ogImage,
+  faq,
+} = frontmatter;
+
+const canonicalURL = new URL(path, Astro.site);
+const ogImageURL = new URL(ogImage, Astro.site);
+const siteName = lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management';
+const homeHref = lang === 'pl' ? '/' : '/en/';
+const homeLabel = lang === 'pl' ? 'Strona główna' : 'Home';
+const breadcrumbLabel = lang === 'pl' ? 'Okruszki' : 'Breadcrumb';
+const authorHref = lang === 'pl' ? '/o-autorze/' : '/en/about/';
+const authorJobTitle = lang === 'pl' ? author.jobTitlePl : author.jobTitleEn;
+
+const personSchema = {
+  '@type': 'Person',
+  name: author.name,
+  jobTitle: authorJobTitle,
+  url: new URL(authorHref, Astro.site).toString(),
+  worksFor: {
+    '@type': 'Organization',
+    name: author.orgName,
+    url: author.website,
+  },
+  sameAs: [author.website, author.linkedIn],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished,
+  dateModified,
+  inLanguage: lang,
+  image: ogImageURL.toString(),
+  mainEntityOfPage: canonicalURL.toString(),
+  author: personSchema,
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  url: new URL(homeHref, Astro.site).toString(),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: homeLabel, item: new URL(homeHref, Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: title, item: canonicalURL.toString() },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    {
+      translationHref && (
+        <>
+          <link rel="alternate" hreflang={lang === 'pl' ? 'en' : 'pl'} href={new URL(translationHref, Astro.site).toString()} />
+          <link rel="alternate" hreflang={lang} href={canonicalURL.toString()} />
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={lang === 'pl' ? canonicalURL.toString() : new URL(translationHref, Astro.site).toString()}
+          />
+        </>
+      )
+    }
+
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content={lang === 'pl' ? 'pl_PL' : 'en_US'} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="article:published_time" content={datePublished} />
+    <meta property="article:modified_time" content={dateModified} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <link rel="alternate" type="application/rss+xml" title="RSS (PL)" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="RSS (EN)" href="/en/rss.xml" />
+
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </head>
+  <body>
+    <Header lang={lang} translationHref={translationHref} />
+    <article class="wrap article-flagship">
+      <header class="article-header">
+        <nav aria-label={breadcrumbLabel} class="breadcrumb">
+          <a href={homeHref}>{homeLabel}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+        <p class="article-meta">
+          <time datetime={datePublished}>{formatDate(new Date(datePublished), lang)}</time>
+        </p>
+      </header>
+      <main>
+        <slot />
+      </main>
+    </article>
+    <Footer lang={lang} />
+  </body>
+</html>

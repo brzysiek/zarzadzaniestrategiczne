@@ -1,35 +1,38 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { author } from '../../../data/author';
 ---
 
 <BaseLayout
-  title="About"
-  description="A short bio and where to find consulting services."
+  title="About the Author"
+  description="Łukasz Brzyski — founder and managing partner of Brzyski & Partners Management Consulting, strategic and M&A advisor."
   lang="en"
   path="/en/about/"
-  translationHref="/o-mnie/"
+  translationHref="/o-autorze/"
 >
-  <h1>About</h1>
+  <h1>About the Author</h1>
 
   <p class="lede">
-    Lorem ipsum dolor sit amet, consectetur adipiscing elit. For over a decade I've worked in
-    strategic management — as a consultant, board advisor, and practitioner who wanted to see
-    how strategy holds up once it meets reality.
+    My name is {author.name} and I'm the founder and managing partner of {author.orgName}. I
+    advise boards and owners of mid-sized companies on strategy, succession, and preparing for
+    M&amp;A transactions.
   </p>
 
   <p>
-    Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
-    quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute
-    irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+    I hold an Executive MBA and completed postgraduate studies in mergers and acquisitions (M&amp;A)
+    at the Warsaw School of Economics (SGH). For over a decade I've worked in strategic management
+    as a consultant and board advisor — a practitioner who wanted to see how strategy holds up once
+    it meets reality, rather than stop at theory.
   </p>
 
   <p>
-    Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
-    anim id est laborum.
+    Contact: <a href={`mailto:${author.email}`}>{author.email}</a>,{' '}
+    <a href={`tel:${author.phone.replace(/\s+/g, '')}`}>{author.phone}</a>.
   </p>
 
   <p>
-    If you're looking for consulting work, you'll find materials and services at
-    {' '}<a href="https://brzyski.com" rel="noopener">brzyski.com</a>.
+    You'll find consulting services and materials at{' '}
+    <a href={author.website} rel="noopener">brzyski.com</a>, and professional updates on{' '}
+    <a href={author.linkedIn} rel="noopener">LinkedIn</a>.
   </p>
 </BaseLayout>

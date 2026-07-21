@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { pillars } from '../../../data/pillars';
+import { pillars, pillarHref } from '../../../data/pillars';
 ---
 
 <BaseLayout
@@ -16,7 +16,7 @@ import { pillars } from '../../../data/pillars';
   <div class="pillar-grid">
     {
       pillars.map((pillar) => (
-        <a class="pillar-card" href={`/en/topics/${pillar.slugEn}/`}>
+        <a class="pillar-card" href={pillarHref(pillar, 'en')}>
           <h3>{pillar.titleEn}</h3>
           <p>{pillar.descriptionEn}</p>
         </a>

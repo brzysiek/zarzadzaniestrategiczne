@@ -605,6 +605,44 @@ h3.section-head {
   color: var(--color-text-muted);
 }
 
+/* ---------- FLAGSHIP ARTICLE ---------- */
+
+.article-header {
+  margin-bottom: 1.5rem;
+}
+
+.breadcrumb {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.breadcrumb a {
+  text-decoration: none;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+.breadcrumb [aria-current='page'] {
+  color: var(--color-text);
+}
+
+.article-meta {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 0.5rem 0 0;
+}
+
+.article-flagship .faq-section h3 {
+  margin-top: 2rem;
+}
+
 .tag-list {
   display: flex;
   flex-wrap: wrap;

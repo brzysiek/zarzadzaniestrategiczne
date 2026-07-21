@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { author } from '../../data/author';
+---
+
+<BaseLayout
+  title="O autorze"
+  description="Łukasz Brzyski — założyciel i partner zarządzający Brzyski & Partners Management Consulting, doradca strategiczny i M&A."
+  lang="pl"
+  path="/o-autorze/"
+  translationHref="/en/about/"
+>
+  <h1>O autorze</h1>
+
+  <p class="lede">
+    Nazywam się {author.name} i jestem założycielem i partnerem zarządzającym {author.orgName}.
+    Doradzam zarządom i właścicielom średnich firm w sprawach strategii, sukcesji i przygotowania
+    do transakcji M&amp;A.
+  </p>
+
+  <p>
+    Ukończyłem Executive MBA oraz podyplomowe studia z zakresu fuzji i przejęć (M&amp;A) w Szkole
+    Głównej Handlowej w Warszawie (SGH). Od kilkunastu lat zajmuję się zarządzaniem strategicznym
+    jako konsultant i doradca zarządów — praktyk, który wolał zobaczyć, jak strategia radzi sobie
+    w zderzeniu z rzeczywistością, niż zostać przy samej teorii.
+  </p>
+
+  <p>
+    Kontakt: <a href={`mailto:${author.email}`}>{author.email}</a>,{' '}
+    <a href={`tel:${author.phone.replace(/\s+/g, '')}`}>{author.phone}</a>.
+  </p>
+
+  <p>
+    Ofertę konsultingową i materiały znajdziesz na{' '}
+    <a href={author.website} rel="noopener">brzyski.com</a>, a zawodowe aktualności na{' '}
+    <a href={author.linkedIn} rel="noopener">LinkedIn</a>.
+  </p>
+</BaseLayout>
