@@ -8,13 +8,13 @@ const { lang, translationHref } = Astro.props;
 
 const nav = {
   pl: [
-    { href: '/tematy/czym-jest-zarzadzanie-strategiczne/', label: 'Czym jest strategia?' },
+    { href: '/tematy/czym-jest-zarzadzanie-strategiczne/', label: 'Zarządzanie Strategiczne' },
     { href: '/case-studies/', label: 'Case studies' },
     { href: '/artykuly/', label: 'Artykuły' },
     { href: '/o-mnie/', label: 'O mnie' },
   ],
   en: [
-    { href: '/en/topics/what-is-strategic-management/', label: 'What Is Strategy?' },
+    { href: '/en/topics/what-is-strategic-management/', label: 'Strategic Management' },
     { href: '/en/case-studies/', label: 'Case studies' },
     { href: '/en/articles/', label: 'Articles' },
     { href: '/en/about/', label: 'About' },
@@ -30,10 +30,10 @@ const newsletterHref = lang === 'pl' ? '/newsletter/' : '/en/newsletter/';
     <a class="site-title plain" href={lang === 'pl' ? '/' : '/en/'}>
       {lang === 'pl' ? 'Zarządzanie Strategiczne' : 'Strategic Management'}
     </a>
-    <nav class="nav-links">
+    <nav class="nav-links" id="nav-links">
       {items.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
-    <div class="header-cta">
+    <div class="header-cta" id="header-cta">
       {
         translationHref && (
           <a class="lang-switch" href={translationHref}>
@@ -45,5 +45,27 @@ const newsletterHref = lang === 'pl' ? '/newsletter/' : '/en/newsletter/';
         <span class="long">{lang === 'pl' ? 'Zapisz się na ' : 'Subscribe to the '}</span>Newsletter
       </a>
     </div>
+    <button
+      type="button"
+      class="nav-toggle"
+      id="nav-toggle"
+      aria-expanded="false"
+      aria-controls="nav-links header-cta"
+      aria-label={lang === 'pl' ? 'Otwórz menu' : 'Open menu'}
+    >
+      <span class="nav-toggle-bar" />
+      <span class="nav-toggle-bar" />
+      <span class="nav-toggle-bar" />
+    </button>
   </div>
 </header>
+
+<script>
+  const header = document.querySelector('.site-header');
+  const toggle = document.getElementById('nav-toggle');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = header?.classList.toggle('nav-open') ?? false;
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  });
+</script>
